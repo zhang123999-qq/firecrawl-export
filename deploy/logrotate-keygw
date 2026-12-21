@@ -1,0 +1,9 @@
+/var/log/keygw/access.ndjson {
+    size 50M
+    rotate 5
+    compress
+    delaycompress
+    missingok
+    notifempty
+    copytruncate
+}

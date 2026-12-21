@@ -1,0 +1,27 @@
+[Unit]
+Description=Firecrawl Key Quota Gateway (127.0.0.1:3011 -> 127.0.0.1:3002)
+After=network.target docker.service
+Wants=network.target
+
+[Service]
+Type=simple
+User=keygw
+Group=keygw
+Environment=GOMAXPROCS=1
+ExecStart=/usr/local/bin/keygw -listen 127.0.0.1:3011 -upstream http://127.0.0.1:3002 -keys /etc/keygw/keys.json -state /var/lib/keygw/state.json -access-log /var/log/keygw/access.ndjson -mode observe
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=always
+RestartSec=1
+MemoryMax=64M
+CPUQuota=50%
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/keygw /var/log/keygw
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=keygw
+
+[Install]
+WantedBy=multi-user.target

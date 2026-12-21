@@ -1,0 +1,24 @@
+[
+  {
+    "name": "demo",
+    "sha256": "d77e2405cdb97c14738058a898d17a7a26ef70098c4d5bdfec336fcdf77518e2",
+    "tier": "demo",
+    "per_hour": 20,
+    "per_5h": 600,
+    "sync_conc": 6,
+    "crawl_jobs": 0,
+    "expires_at": "",
+    "status": "active"
+  },
+  {
+    "name": "formal-primary",
+    "sha256": "<SHA256_HEX_OF_YOUR_FORMAL_KEY>",
+    "tier": "formal",
+    "per_hour": 0,
+    "per_5h": 0,
+    "sync_conc": 6,
+    "crawl_jobs": 0,
+    "expires_at": "",
+    "status": "active"
+  }
+]
