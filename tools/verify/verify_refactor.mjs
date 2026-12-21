@@ -132,8 +132,13 @@ for (const token of ['User=keygw', 'GOMAXPROCS=1', 'MemoryMax=64M', 'CPUQuota=50
 const keysSample = JSON.parse(fs.readFileSync(path.join(ROOT, 'deploy', 'keys.example.json'), 'utf8'));
 assert(Array.isArray(keysSample) && keysSample.length >= 2 && keysSample[0].sha256.length === 64 && keysSample[0].crawl_jobs === 0, 'keys.example.json invalid (demo crawl_jobs must be 0)');
 
-const seedJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'purchase-api', 'data', 'purchases.json'), 'utf8'));
-assert(seedJson && Array.isArray(seedJson.purchases), 'purchases.json must contain { purchases: [...] }');
+const sampleSeedJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'services', 'purchase-api', 'data', 'purchases.sample.json'), 'utf8'));
+assert(sampleSeedJson && Array.isArray(sampleSeedJson.purchases), 'purchases.sample.json must contain { purchases: [...] }');
+const localSeedPath = path.join(ROOT, 'services', 'purchase-api', 'data', 'purchases.json');
+if (fs.existsSync(localSeedPath)) {
+  const seedJson = JSON.parse(fs.readFileSync(localSeedPath, 'utf8'));
+  assert(seedJson && Array.isArray(seedJson.purchases), 'purchases.json must contain { purchases: [...] }');
+}
 
 const baseCss = fs.readFileSync(path.join(TUTORIAL, 'css/base.css'), 'utf8');
 assert(!/^\s*(table|th|td)\b/m.test(baseCss), 'base.css must not style bare table/th/td');
