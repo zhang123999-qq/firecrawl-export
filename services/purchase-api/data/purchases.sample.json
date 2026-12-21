@@ -1,0 +1,86 @@
+{
+  "purchases": [
+    {
+      "id": "po-1001",
+      "code": "PO-202612-001",
+      "supplier": "云图算力供应链",
+      "status": "pending",
+      "expectedDate": "2026-12-25",
+      "updatedAt": "2026-12-21 10:20:00",
+      "remark": "SG 节点爬虫代理池扩容采购",
+      "items": [
+        { "materialName": "独享住宅代理节点月包（新加坡）", "qty": 10, "unitPrice": 180, "taxRate": 6 },
+        { "materialName": "高并发出口带宽包 100Mbps", "qty": 2, "unitPrice": 650, "taxRate": 6 }
+      ],
+      "timeline": [
+        { "at": "2026-12-20 14:10", "text": "创建草稿 PO-202612-001" },
+        { "at": "2026-12-21 10:20", "text": "提交审批，等待运维负责人复核" }
+      ]
+    },
+    {
+      "id": "po-1002",
+      "code": "PO-202612-002",
+      "supplier": "华东云原生设备有限公司",
+      "status": "approved",
+      "expectedDate": "2026-12-18",
+      "updatedAt": "2026-12-19 16:45:00",
+      "remark": "Phoenix 备用节点 NVMe 缓存盘（已超期待跟催）",
+      "items": [
+        { "materialName": "企业级 NVMe SSD 2TB", "qty": 4, "unitPrice": 1150, "taxRate": 13 }
+      ],
+      "timeline": [
+        { "at": "2026-12-15 09:00", "text": "提交采购申请" },
+        { "at": "2026-12-16 11:30", "text": "审批通过，已下发供应商备货" }
+      ]
+    },
+    {
+      "id": "po-1003",
+      "code": "PO-202612-003",
+      "supplier": "星海半导体科技",
+      "status": "draft",
+      "expectedDate": "2026-12-30",
+      "updatedAt": "2026-12-21 09:05:00",
+      "remark": "2027 Q1 无头浏览器集群内存扩容备选",
+      "items": [
+        { "materialName": "DDR5 ECC 64GB 内存模组", "qty": 6, "unitPrice": 1420, "taxRate": 13 },
+        { "materialName": "服务器导热硅脂与散热套件", "qty": 6, "unitPrice": 45, "taxRate": 13 }
+      ],
+      "timeline": [
+        { "at": "2026-12-21 09:05", "text": "保存为草稿" }
+      ]
+    },
+    {
+      "id": "po-1004",
+      "code": "PO-202612-004",
+      "supplier": "启明网络基础设施",
+      "status": "completed",
+      "expectedDate": "2026-12-12",
+      "updatedAt": "2026-12-12 18:00:00",
+      "remark": "Cloudflare 企业边缘证书与 DNS 托管续费",
+      "items": [
+        { "materialName": "边缘安全加速年度服务包", "qty": 1, "unitPrice": 3600, "taxRate": 6 }
+      ],
+      "timeline": [
+        { "at": "2026-12-08 11:00", "text": "提交审批" },
+        { "at": "2026-12-09 15:20", "text": "审批通过" },
+        { "at": "2026-12-12 18:00", "text": "验收完成并归档" }
+      ]
+    },
+    {
+      "id": "po-1005",
+      "code": "PO-202612-005",
+      "supplier": "深蓝数据存储系统",
+      "status": "rejected",
+      "expectedDate": "2026-12-28",
+      "updatedAt": "2026-12-20 13:15:00",
+      "remark": "对象存储冷归档包（需拆分为月付重提）",
+      "items": [
+        { "materialName": "对象存储归档包 50TB/年", "qty": 1, "unitPrice": 4800, "taxRate": 6 }
+      ],
+      "timeline": [
+        { "at": "2026-12-19 17:40", "text": "提交审批" },
+        { "at": "2026-12-20 13:15", "text": "财务驳回：建议改按季度采购" }
+      ]
+    }
+  ]
+}

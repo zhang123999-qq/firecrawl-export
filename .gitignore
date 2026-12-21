@@ -1,0 +1,40 @@
+# 运行时业务数据与日志（仅提交 purchases.sample.json）
+services/purchase-api/data/purchases.json
+data/audit.log
+*.ndjson
+*.log
+
+# 网关状态与密钥实体
+state.json
+/var/lib/keygw/
+keys.json
+deploy/.env
+.env
+.env.*
+!.env.example
+!deploy/.env.example
+*.pem
+*.key
+*.crt
+
+# 配置备份与历史归档
+nginx/*.bak.*
+__*.bak.*
+*.bak.*
+*.orig
+_backup/
+
+# 构建产物与依赖
+/keygw
+keygw-linux-*
+*.exe
+dist/
+node_modules/
+
+# 临时文件、IDE 与系统痕迹
+.tmp-*
+.vscode/
+.idea/
+~$*
+.DS_Store
+Thumbs.db
