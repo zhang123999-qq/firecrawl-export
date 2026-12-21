@@ -90,6 +90,8 @@ def atomic_write_json(target_path, payload):
             fh.write('\n')
             fh.flush()
             os.fsync(fh.fileno())
+        # mkstemp 默认 0600，nginx worker (www-data) 读不了会导致 /stats 403
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, target_path)
     except Exception:
         try:
