@@ -75,9 +75,11 @@ function auditHtml(relPath, expectedCss, expectedModule) {
 auditHtml('index.html', expectedCssTutorial, './js/main.js');
 auditHtml('pages/purchase.html', expectedCssPurchase, '../js/main.js');
 
-// P1 与 P1-E 隔离及 robots.txt 检查
+// P1 与 P1-E 隔离及 robots.txt 检查（_backup/ 位于 .gitignore，仅在存在本地备份目录时核验）
 assert(!fs.existsSync(path.join(TUTORIAL, 'index.legacy.html')), 'index.legacy.html must not remain in tutorial/');
-assert(fs.existsSync(path.join(ROOT, '_backup', 'tutorial', 'index.legacy.html')), 'Missing _backup/tutorial/index.legacy.html');
+if (fs.existsSync(path.join(ROOT, '_backup'))) {
+  assert(fs.existsSync(path.join(ROOT, '_backup', 'tutorial', 'index.legacy.html')), 'Missing _backup/tutorial/index.legacy.html');
+}
 const robots = fs.readFileSync(path.join(TUTORIAL, 'robots.txt'), 'utf8');
 assert(robots.includes('Disallow: /pages/') && robots.includes('Disallow: /api/'), 'robots.txt missing /pages/ or /api/ disallow');
 
