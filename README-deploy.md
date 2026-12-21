@@ -85,3 +85,16 @@ bash tools/verify/run-all.sh
 # 生产域名回归
 BASE_URL="https://firecrawl.006336.xyz" FORMAL_API_KEY="<YOUR_FORMAL_API_KEY>" bash tools/verify/run-all.sh
 ```
+
+## 阶段四生产实况（2026-12-21 全量上线）
+
+生产与本仓库一致要点：
+
+- **Cloudflare**：zone `006336.xyz` 保持 Flexible（其他子域名按回源 80 设计）；仅 `firecrawl.006336.xyz` 用 Configuration Rule（http_config_settings）单主机覆盖 SSL 为 Full (Strict)。另有仅 `/js/`、`/css/` 的 Cache Rule（browser_ttl override 0 + edge bypass），保证源站 `no-cache` 不被边缘改写。回滚 CF 前必须先恢复 80 全站块，否则全站 403。
+- **源站证书**：Cloudflare Origin CA（至 2041-12-17），私钥只在源站生成；旧自签证书已备份。
+- **Nginx**：80/443 独立双块。80 块仅 `location = /ping` 明文放行、其余 403 `HTTPS_REQUIRED`（不做 301）；不信任 `X-Forwarded-Proto` 等客户端可伪造头判定明文。顺序不可颠倒：先 CF 单主机 Strict 并验证回源 443，再收敛 80。`/js/`、`/css/` 为 `no-cache, must-revalidate`。
+- **后端**：双后端 least_conn（本机 + 对端 3002）；`/v2/crawl`、`/v2/batch/scrape` 固定本机。`/v1/`、`/v2/` 冻结契约不变。
+- **采购凭证**：独立 `po` key（与正式 key 分离，爆炸半径隔离），只存源站 `/root/firecrawl-po-api-key.txt`（600），仓库内一律占位符 `<YOUR_API_KEY>`；demo key 为公开演示 key，仓库以 `fc-demo-<PUBLIC_DEMO_KEY>` 占位注明。`/api/po` 三态：空 401 / demo 403 / po 200。
+- **purchase-api**：Docker 化（`deploy/purchase-api/Dockerfile` + `docker-compose.yml`，node:22-alpine 固定 digest，非 root、只读根、仅绑 127.0.0.1:3010），systemd 托管（`deploy/purchase-api.service`）。生产空库 `{"purchases":[]}`，样例另存 `purchases.sample.json`；每日 03:10 备份保留 14 份，恢复演练已通过。
+- **tutorial 发布**：release 结构 `/opt/firecrawl/tutorial/releases/<ts>` + `current` 软链，保留最近 5 个。
+- **HSTS**：未启用，等观测周期稳定后再议（启用后回滚需等 max-age 到期）。

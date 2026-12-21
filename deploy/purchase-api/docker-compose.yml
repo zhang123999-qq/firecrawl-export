@@ -1,0 +1,38 @@
+services:
+  purchase-api:
+    build: .
+    image: firecrawl-purchase-api:stage4-20261221
+    container_name: purchase-api
+    restart: unless-stopped
+    user: "${FC_PO_UID}:${FC_PO_GID}"
+    environment:
+      NODE_ENV: production
+      PO_HOST: 0.0.0.0
+      PO_PORT: "3010"
+      PO_DATA_FILE: /app/services/purchase-api/data/purchases.json
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:3010:3010"
+    volumes:
+      - ./data:/app/services/purchase-api/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    logging:
+      driver: json-file
+      options:
+        max-size: "20m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3010/api/po/health >/dev/null"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s

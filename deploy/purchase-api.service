@@ -1,23 +1,17 @@
 [Unit]
-Description=Firecrawl Purchase Workbench API (127.0.0.1:3010)
-After=network.target nginx.service
-Wants=nginx.service
+Description=Firecrawl Purchase Workbench API (Docker, 127.0.0.1:3010)
+After=network.target docker.service
+Requires=docker.service
 
 [Service]
 Type=simple
-User=fc-po
-Group=fc-po
 WorkingDirectory=/opt/firecrawl/services/purchase-api
-Environment=PO_HOST=127.0.0.1
-Environment=PO_PORT=3010
-Environment=PO_DATA_FILE=/opt/firecrawl/services/purchase-api/data/purchases.json
-Environment=NODE_ENV=production
-ExecStart=/usr/bin/node /opt/firecrawl/services/purchase-api/server.mjs
-Restart=always
+Environment=HOME=/tmp
+ExecStart=/usr/bin/docker compose -f /opt/firecrawl/services/purchase-api/docker-compose.yml up --no-color
+ExecStop=/usr/bin/docker compose -f /opt/firecrawl/services/purchase-api/docker-compose.yml down
+Restart=on-failure
 RestartSec=3
-# 单实例护栏：串行写队列依赖单进程，禁止 cluster/PM2 多实例
-KillMode=mixed
-TimeoutStopSec=15
+TimeoutStopSec=30
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
@@ -26,11 +20,10 @@ ProtectKernelTunables=true
 ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
-RestrictNamespaces=true
 LockPersonality=true
-MemoryMax=256M
-TasksMax=64
-ReadWritePaths=/opt/firecrawl/services/purchase-api/data
+MemoryMax=512M
+TasksMax=128
+ReadWritePaths=/run/docker.sock /opt/firecrawl/services/purchase-api
 UMask=0077
 StandardOutput=journal
 StandardError=journal
