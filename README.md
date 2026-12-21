@@ -35,7 +35,8 @@
   - Firecrawl API 仅监听 `127.0.0.1:3002`，数据库密码经 `deploy/.env` 的 `POSTGRES_PASSWORD` 注入；
   - `/index.legacy.html` 与 `/components/` 精确返回 `404`，`/pages/` 附带 `X-Robots-Tag: noindex, nofollow`。
 
-## 脱敏说明
+## 仓库与脱敏说明
 
+- **提交作者说明**：本仓库初始提交作者为发布机器人 `firecrawl-release <0+firecrawl-release@users.noreply.github.com>`（非个人账号，GitHub 不做个人归属；如需归属个人 GitHub 账号，请在首次推送前重写历史作者）。
 - 仓库内不含正式 API Key 明文（配置为 `<YOUR_FORMAL_API_KEY>` 或 `<SHA256_HEX_OF_YOUR_FORMAL_KEY>`）、TLS 私钥、服务器真实 `.env` 及线上统计数据。
 - 详细部署、门禁、备份与回滚命令见 [README-deploy.md](file:///e:/firecrawl-export/README-deploy.md) 与 [REPORT.md](file:///e:/firecrawl-export/REPORT.md)。

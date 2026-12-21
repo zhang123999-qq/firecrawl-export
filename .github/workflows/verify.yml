@@ -1,0 +1,40 @@
+name: Verify Minimal
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Go keygw & Static/Negative Gates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: services/keygw/go.mod
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Go vet & unit tests (services/keygw)
+        working-directory: services/keygw
+        run: |
+          go vet ./...
+          go test -count=1 ./...
+
+      - name: Static & config refactor checks
+        run: node tools/verify/verify_refactor.mjs
+
+      - name: Negative gate self-tests
+        run: node tools/verify/verify_evidence_negative.mjs
