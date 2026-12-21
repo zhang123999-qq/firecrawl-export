@@ -1,0 +1,46 @@
+# Firecrawl / keygw 实测脱敏证据文件（负向测试样例 B：/api/po 期望 200 但实际为 401）
+host: lab-sim
+collected_at: 2026-12-21T08:30:00Z
+actor: root
+base_url: https://firecrawl.006336.xyz
+gateway_mode: observe
+nginx_version: nginx version: nginx/1.24.0
+node_version: v26.13.0
+keygw_sha256: 0000000000000000000000000000000000000000000000000000000000000000
+notice: 本文件已脱敏（Bearer 凭证已替换为 <REDACTED>）
+
+=== SECTION: PREFLIGHT_AND_NGINX ===
+preflight_ok=true proxy_next_upstream_off=4 keygw_active=active healthz_public=404 main_pid=1234
+
+=== SECTION: API_PO_FORMAL ===
+HTTP/1.1 401 Unauthorized
+{"error":"Unauthorized"}
+
+=== SECTION: DEMO_CRAWL ===
+HTTP/1.1 403 Forbidden
+{"code":"DEMO_CRAWL_DISABLED","success":false}
+
+=== SECTION: CRAWL_BUSY ===
+HTTP/1.1 429 Too Many Requests
+{"code":"CRAWL_BUSY","success":false}
+
+=== SECTION: RATE_1H ===
+codes=200 200 429
+
+=== SECTION: SEARCH_501 ===
+HTTP/1.1 501 Not Implemented
+{"code":"CAPABILITY_DISABLED","success":false}
+
+=== SECTION: BATCH_WARNING ===
+HTTP/1.1 200 OK
+X-GW-Warning: urls exceeded max 10 and was truncated from 12 to 10
+
+=== SECTION: KEYS_RELOAD ===
+after_badkeys_code=200 main_pid=1234
+
+=== SECTION: GATEWAY_DEGRADED ===
+HTTP/1.1 503 Service Unavailable
+{"code":"GATEWAY_DEGRADED","success":false}
+
+=== SECTION: LOGROTATE ===
+access_log=/tmp/keygw-lab/log/access.ndjson nul_lines=0
