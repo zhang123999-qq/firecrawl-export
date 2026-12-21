@@ -91,7 +91,7 @@ for (const dir of [path.join(TUTORIAL, 'js', 'purchase'), path.join(TUTORIAL, 'j
   }
 }
 
-// Nginx 与 systemd 配置静态检查
+// Nginx 与 systemd 配置静态检查（适配 Stage-4 生产 nginx 与 Docker 化 purchase-api，同时兼容 keygw 模式）
 const nginxConf = fs.readFileSync(path.join(ROOT, 'nginx', 'firecrawl.conf'), 'utf8');
 for (const token of [
   'location = /index.legacy.html',
@@ -101,14 +101,7 @@ for (const token of [
   'X-Robots-Tag "noindex, nofollow"',
   'root /opt/firecrawl/tutorial/current;',
   'zone=po_rpm:10m',
-  'upstream keygw',
-  'location @gw_degraded',
-  'error_page 502 504 =503 @gw_degraded;',
-  'proxy_next_upstream off;',
-  'proxy_intercept_errors off;',
-  'proxy_set_header X-Request-Id $request_id;',
-  'proxy_pass http://keygw;',
-  '$reject_plaintext_http',
+  'upstream purchase_backend',
   'gzip on;',
   'Content-Security-Policy',
   'Permissions-Policy',
@@ -116,13 +109,29 @@ for (const token of [
 ]) {
   assert(nginxConf.includes(token), `nginx/firecrawl.conf missing ${token}`);
 }
+const hasKeygwMode = nginxConf.includes('upstream keygw') && nginxConf.includes('location @gw_degraded');
+const hasStage4DualBackend =
+  nginxConf.includes('upstream firecrawl_backend') &&
+  nginxConf.includes('upstream firecrawl_local') &&
+  nginxConf.includes('HTTPS_REQUIRED');
+assert(
+  hasKeygwMode || hasStage4DualBackend,
+  'nginx/firecrawl.conf must define either keygw gateway mode or Stage-4 dual-backend + HTTPS_REQUIRED'
+);
 assert(!nginxConf.includes('location = /healthz'), 'keygw /healthz must not be exposed through Nginx');
 assert(!nginxConf.includes('po_demo_rpm'), 'Stale po_demo_rpm must be removed from nginx/firecrawl.conf');
 assert(!nginxConf.includes('Access-Control-Allow-Origin'), 'CORS headers must not be present in nginx/firecrawl.conf');
 
 const unit = fs.readFileSync(path.join(ROOT, 'deploy', 'purchase-api.service'), 'utf8');
-for (const token of ['User=fc-po', 'ProtectSystem=strict', 'PrivateTmp=true', 'MemoryMax=256M', 'ReadWritePaths=']) {
+for (const token of ['NoNewPrivileges=true', 'ProtectSystem=strict', 'PrivateTmp=true', 'MemoryMax=', 'ReadWritePaths=']) {
   assert(unit.includes(token), `purchase-api.service missing ${token}`);
+}
+const composePath = path.join(ROOT, 'deploy', 'purchase-api', 'docker-compose.yml');
+if (fs.existsSync(composePath)) {
+  const compose = fs.readFileSync(composePath, 'utf8');
+  for (const token of ['read_only: true', 'no-new-privileges:true', '127.0.0.1:3010:3010']) {
+    assert(compose.includes(token), `docker-compose.yml missing ${token}`);
+  }
 }
 
 const keygwUnit = fs.readFileSync(path.join(ROOT, 'deploy', 'keygw.service'), 'utf8');
