@@ -1,0 +1,272 @@
+/* 教程页专属视觉：端点条、状态脉冲灯、代码块、7天统计图表、在线试用栏 */
+.endpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: #7dd3fc;
+  cursor: pointer;
+}
+
+.endpoint:hover {
+  border-color: var(--accent);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dim);
+  position: relative;
+}
+
+.dot.ok {
+  background: var(--green);
+}
+
+.dot.ok::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--green);
+  opacity: 0.5;
+  animation: pulse 2s infinite;
+}
+
+.dot.bad {
+  background: var(--red);
+}
+
+@keyframes pulse {
+  0% { transform: scale(0.6); opacity: 0.7; }
+  70% { transform: scale(1.2); opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.ver {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.ver code {
+  font-size: 11px;
+}
+
+.foot-status.is-ok {
+  color: var(--green);
+}
+
+.foot-status.is-bad {
+  color: var(--red);
+}
+
+/* 代码块 */
+.codebox {
+  position: relative;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.codebox pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  background: var(--code-bg);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.codebox code {
+  font-family: var(--font-mono);
+  color: #d7e3fa;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.copybtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #222d47;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 5px 11px;
+  font-size: 12px;
+}
+
+.copybtn:hover {
+  background: #2b3a5e;
+  border-color: var(--accent);
+}
+
+/* 移动端章节搜索与无结果 */
+.mobsearch {
+  display: none;
+  margin: 14px 0 0;
+}
+
+.mobsearch input {
+  width: 100%;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.mobsearch input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.no-result {
+  display: none;
+  text-align: center;
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+.no-result.is-visible {
+  display: block;
+}
+
+/* 统计数字与近 7 天趋势图 */
+.stats-grid {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.stat-tile {
+  flex: 1;
+  min-width: 130px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+}
+
+.stat-tile__val {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stat-tile__val--alt {
+  color: var(--accent2);
+}
+
+.stat-tile__label {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.stats-meta {
+  font-size: 12px;
+  margin: 10px 0 0;
+}
+
+.trend-wrap {
+  margin-top: 16px;
+}
+
+.trend-title {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.trend-empty {
+  font-size: 12px;
+}
+
+.trend-values {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.trend-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 88px;
+}
+
+.trend-labels {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.trend-bar {
+  flex: 1;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  border-radius: 4px 4px 0 0;
+  height: var(--bar-h, 2px);
+}
+
+.trend-bar.is-zero {
+  opacity: 0.28;
+}
+
+.trend-cell {
+  flex: 1;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 在线试用 */
+.pg-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pg-row__input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.pg-status {
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.pg-result {
+  margin-top: 12px;
+}
+
+.pg-meta {
+  font-size: 12px;
+  margin: 8px 0 0;
+}

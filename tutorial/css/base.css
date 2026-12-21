@@ -1,0 +1,69 @@
+/* 全局基础样式、排版与表单原语（不含裸 table/th/td 标签规则） */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.75;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+p.muted,
+.muted {
+  color: var(--muted);
+}
+
+code {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.88em;
+  font-family: var(--font-mono);
+  color: #a5e3ff;
+}
+
+kbd {
+  background: #222d47;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.85em;
+  font-family: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

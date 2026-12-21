@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>采购工作台 · 自建 Firecrawl 管理门户</title>
+<link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+<link rel="stylesheet" href="../css/variables.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+<link rel="stylesheet" href="../css/pages/purchase.css">
+<link rel="stylesheet" href="../css/utilities.css">
+<link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="purchase">
+
+<header class="hero hero--compact">
+  <div class="logo">🛒</div>
+  <h1>采购工作台</h1>
+  <p>统一管理采购申请、明细核算、审批流转与供应商交付跟踪。</p>
+</header>
+
+<nav class="nav" id="topNav" aria-label="移动端导航">
+  <a class="nav__switch" href="../index.html">🔥 API 教程</a>
+  <a class="is-active" href="#poTop">🛒 采购总览</a>
+  <a href="#poListSection">📋 采购单列表</a>
+</nav>
+
+<div class="layout layout--wide" id="poApp">
+  <aside class="sidebar" id="sidebar" aria-label="侧边导航">
+    <div class="side-nav-group">
+      <div class="side-title">工作区</div>
+      <a href="../index.html">🔥 API 使用教程</a>
+      <a class="is-active" href="./purchase.html">🛒 采购工作台</a>
+    </div>
+    <div class="side-title">采购视图</div>
+    <a href="#poTop" data-po-quick-view="all">📋 全部采购单</a>
+    <a href="#poListSection" data-po-quick-view="pending">⏳ 待审批订单</a>
+    <a href="#poListSection" data-po-quick-view="draft">📝 草稿箱</a>
+    <a href="#poListSection" data-po-quick-view="overdue">⚠️ 超期预警</a>
+  </aside>
+
+  <main class="wrap wrap--wide" id="poTop">
+    <!-- 页头操作区 -->
+    <div class="po-header">
+      <div>
+        <h2 class="po-header__title">采购单管理</h2>
+        <p class="po-header__sub">快捷键：<kbd>/</kbd> 搜索 · <kbd>n</kbd> 新建采购单 · <kbd>Esc</kbd> 关闭抽屉</p>
+      </div>
+      <div class="po-header__actions">
+        <button type="button" id="poClearTokenBtn" class="btn btn--ghost" hidden>切换凭证</button>
+        <button type="button" id="poRefreshBtn" class="btn btn--ghost">刷新</button>
+        <button type="button" id="poExportBtn" class="btn">导出 CSV</button>
+        <button type="button" id="poNewBtn" class="btn btn--primary">+ 新建采购单</button>
+      </div>
+    </div>
+
+    <!-- 未配置凭证引导门禁（无默认凭证兜底，不发送请求） -->
+    <section id="poAuthGate" class="card card--compact" aria-label="配置访问凭证" hidden>
+      <h2><span class="num">🔑</span> 需要正式访问凭证</h2>
+      <p class="muted">采购工作台仅向正式 API Key 开放。请联系管理员获取正式 Key 后输入；当前浏览器会话默认仅暂存于 <code>sessionStorage</code>。</p>
+      <form id="poAuthForm" class="po-form-grid u-mt-2">
+        <div class="po-form-group po-form-group--full">
+          <label for="poTokenInput">正式 API Key</label>
+          <input id="poTokenInput" class="field-input" type="password" autocomplete="off" placeholder="请输入正式 API Key（不可使用演示 Key）" required>
+        </div>
+        <div class="po-form-group po-form-group--full">
+          <label class="u-flex u-items-center u-gap-2">
+            <input id="poTokenRemember" type="checkbox">
+            <span>记住凭证（写入本机 <code>localStorage</code>，公共设备请勿勾选）</span>
+          </label>
+        </div>
+        <div class="u-flex u-gap-2 u-flex-wrap">
+          <button type="submit" id="poTokenSubmit" class="btn btn--primary">验证并进入工作台</button>
+          <a class="btn btn--ghost" href="./purchase.html?po_mode=demo">进入只读演示模式</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- 显式演示模式横幅（仅 ?po_mode=demo 时展示，只读且禁用写操作与导出） -->
+    <div id="poDemoBanner" class="callout" hidden>
+      <b>演示只读模式：</b>当前仅支持浏览本地种子样例，创建、编辑、删除与导出已禁用，数据不落库；<a href="./purchase.html">配置正式 Key</a> 后可连接真实 <code>/api/po</code> 后端。
+    </div>
+
+    <!-- 4 张 KPI 汇总卡片（点击联动筛选） -->
+    <section id="poKpisSection" class="po-kpis" aria-label="采购指标概览">
+      <button type="button" class="po-kpi" data-kpi-filter="draft" aria-pressed="false">
+        <div class="po-kpi__label">待提交草稿</div>
+        <div class="po-kpi__val u-mono" id="poKpiDraft">–</div>
+        <div class="po-kpi__hint">点击筛选草稿单</div>
+      </button>
+      <button type="button" class="po-kpi" data-kpi-filter="pending" aria-pressed="false">
+        <div class="po-kpi__label">审批中</div>
+        <div class="po-kpi__val u-mono" id="poKpiPending">–</div>
+        <div class="po-kpi__hint">点击查看待审任务</div>
+      </button>
+      <button type="button" class="po-kpi" data-kpi-filter="month" aria-pressed="false">
+        <div class="po-kpi__label">本月采购总额</div>
+        <div class="po-kpi__val u-mono" id="poKpiMonthTotal">–</div>
+        <div class="po-kpi__hint">含税口径累计</div>
+      </button>
+      <button type="button" class="po-kpi" data-kpi-filter="overdue" aria-pressed="false">
+        <div class="po-kpi__label">异常 / 超期订单</div>
+        <div class="po-kpi__val u-mono" id="poKpiOverdue">–</div>
+        <div class="po-kpi__hint">点击定位超期交付</div>
+      </button>
+    </section>
+
+    <!-- 筛选工具栏 -->
+    <section id="poToolbarSection" class="po-toolbar" aria-label="采购筛选与排序">
+      <div class="po-toolbar__head">
+        <strong>筛选条件</strong>
+        <button type="button" id="poFilterToggle" class="btn btn--sm" aria-expanded="false">展开筛选</button>
+      </div>
+      <div id="poFilterGrid" class="po-filter-grid is-collapsed">
+        <div class="po-filter-field">
+          <label for="poSearch">关键词</label>
+          <input id="poSearch" class="field-input" type="search" placeholder="单号 / 供应商 / 物料…">
+        </div>
+        <div class="po-filter-field po-filter-extra">
+          <label for="poStatusFilter">状态</label>
+          <select id="poStatusFilter" class="field-select">
+            <option value="">全部状态</option>
+            <option value="draft">草稿</option>
+            <option value="pending">审批中</option>
+            <option value="approved">已批准</option>
+            <option value="completed">已完成</option>
+            <option value="rejected">已驳回</option>
+          </select>
+        </div>
+        <div class="po-filter-field po-filter-extra">
+          <label for="poSupplierFilter">供应商</label>
+          <select id="poSupplierFilter" class="field-select">
+            <option value="">全部供应商</option>
+          </select>
+        </div>
+        <div class="po-filter-field po-filter-extra">
+          <label for="poDateFrom">交期起</label>
+          <input id="poDateFrom" class="field-input" type="date">
+        </div>
+        <div class="po-filter-field po-filter-extra">
+          <label for="poDateTo">交期止</label>
+          <input id="poDateTo" class="field-input" type="date">
+        </div>
+        <div class="po-filter-field po-filter-extra">
+          <label for="poSortSelect">排序</label>
+          <select id="poSortSelect" class="field-select">
+            <option value="updatedAt:desc">最近更新 ↓</option>
+            <option value="expectedDate:asc">预期交期 ↑</option>
+            <option value="totalAmount:desc">采购金额 ↓</option>
+            <option value="code:asc">采购单号 ↑</option>
+          </select>
+        </div>
+        <div class="po-filter-extra">
+          <button type="button" id="poResetFilters" class="btn btn--ghost">重置</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主从工作区：列表 + 详情/编辑抽屉（>=1400px 展开为并排双栏） -->
+    <div id="poWorkspace" class="po-workspace">
+      <section id="poListSection" class="po-list-region" aria-label="采购单列表">
+        <!-- 批量操作浮条 -->
+        <div id="poBulkBar" class="po-bulk-bar" hidden>
+          <div>已选择 <strong id="poSelectedCount">0</strong> 笔采购单</div>
+          <div class="po-bulk-bar__actions">
+            <button type="button" id="poBulkSubmitBtn" class="btn btn--primary btn--sm">批量提交审批</button>
+            <button type="button" id="poBulkExportBtn" class="btn btn--sm">批量导出</button>
+            <button type="button" id="poBulkClearBtn" class="btn btn--ghost btn--sm">清空选择</button>
+          </div>
+        </div>
+
+        <!-- 首次加载骨架屏 -->
+        <div id="poSkeleton" hidden aria-busy="true" aria-label="正在加载采购单">
+          <div class="po-skeleton-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+          <div class="po-skeleton-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+          <div class="po-skeleton-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+          <div class="po-skeleton-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+          <div class="po-skeleton-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+        </div>
+
+        <!-- 错误重试态 -->
+        <div id="poErrorBox" class="callout callout--danger" hidden>
+          <div class="u-flex u-items-center u-justify-between u-flex-wrap u-gap-2">
+            <div><strong>加载失败：</strong><span id="poErrorMsg">请求异常</span></div>
+            <button type="button" id="poRetryBtn" class="btn btn--sm">重试</button>
+          </div>
+        </div>
+
+        <!-- 双空态：全库无数据 / 筛选无匹配 -->
+        <div id="poEmptyAll" class="empty-state" hidden>
+          <h3 class="empty-state__title">暂无采购单数据</h3>
+          <p>当前尚未创建采购申请，点击下方按钮立即新建第一笔采购单。</p>
+          <button type="button" id="poEmptyNewBtn" class="btn btn--primary u-mt-2">+ 新建第一笔采购单</button>
+        </div>
+
+        <div id="poEmptyFilter" class="empty-state" hidden>
+          <h3 class="empty-state__title">没有符合条件的采购单</h3>
+          <p>请调整关键词、状态、供应商或交期范围后重试。</p>
+          <button type="button" id="poEmptyResetBtn" class="btn u-mt-2">清空筛选条件</button>
+        </div>
+
+        <!-- 桌面端表格 -->
+        <div class="tablewrap" id="poTableWrap">
+          <table class="data-table" aria-label="采购单列表">
+            <thead>
+              <tr>
+                <th scope="col"><input type="checkbox" id="poSelectAll" aria-label="全选当前页采购单"></th>
+                <th scope="col" data-sort-col="code"><button type="button" class="po-sort-btn" data-sort-field="code">采购单号</button></th>
+                <th scope="col">供应商</th>
+                <th scope="col">物料摘要</th>
+                <th scope="col" class="u-text-right" data-sort-col="totalAmount"><button type="button" class="po-sort-btn" data-sort-field="totalAmount">总金额</button></th>
+                <th scope="col">状态</th>
+                <th scope="col" data-sort-col="expectedDate"><button type="button" class="po-sort-btn" data-sort-field="expectedDate">预期交期</button></th>
+                <th scope="col" data-sort-col="updatedAt"><button type="button" class="po-sort-btn" data-sort-field="updatedAt">更新时间</button></th>
+                <th scope="col">操作</th>
+              </tr>
+            </thead>
+            <tbody id="poTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 移动端堆叠卡片列表 -->
+        <div id="poMobileList" class="po-mobile-list"></div>
+
+        <!-- 分页栏 -->
+        <div id="poPagination" class="pagination" hidden>
+          <div id="poPageSummary"></div>
+          <div class="pagination__controls">
+            <label for="poPageSize" class="u-sr-only">每页条数</label>
+            <select id="poPageSize" class="field-select btn--sm">
+              <option value="10">10 条/页</option>
+              <option value="20">20 条/页</option>
+              <option value="50">50 条/页</option>
+            </select>
+            <button type="button" id="poPrevPage" class="btn btn--sm">上一页</button>
+            <span id="poPageIndicator"></span>
+            <button type="button" id="poNextPage" class="btn btn--sm">下一页</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 详情 / 编辑抽屉（<1400px 为右侧抽屉，>=1400px 为常驻分栏） -->
+      <div id="poDrawerBackdrop" class="drawer-backdrop" hidden>
+        <aside id="poDrawer" class="drawer" role="dialog" aria-modal="true" aria-labelledby="poDrawerTitle">
+          <div class="drawer__head">
+            <h2 id="poDrawerTitle" class="drawer__title">采购单详情</h2>
+            <button type="button" id="poDrawerClose" class="btn btn--ghost btn--sm" aria-label="关闭采购单面板">✕</button>
+          </div>
+          <div id="poDrawerBody" class="drawer__body"></div>
+          <div id="poDrawerFoot" class="drawer__foot"></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- 高危/批量确认对话框 -->
+<div id="poConfirmBackdrop" class="modal-backdrop" hidden>
+  <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="poConfirmTitle" aria-describedby="poConfirmDesc">
+    <h3 id="poConfirmTitle">确认操作</h3>
+    <p id="poConfirmDesc" class="muted"></p>
+    <div class="modal-dialog__actions">
+      <button type="button" id="poConfirmCancel" class="btn btn--ghost">取消</button>
+      <button type="button" id="poConfirmOk" class="btn btn--primary">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- 全局反馈栈与屏幕阅读器播报区 -->
+<div id="poToastStack" class="toast-stack" aria-label="操作反馈"></div>
+<div id="poLiveRegion" class="u-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<footer>
+  自建 Firecrawl · 采购工作台 · 本地持久化 / REST 接口双模式<br>
+  <div class="links"><a href="../index.html">API 使用教程</a> · <a href="#poTop">回到顶部</a> · <span id="footStatus" class="foot-status">…</span></div>
+</footer>
+
+<button type="button" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+<script type="module" src="../js/main.js"></script>
+</body>
+</html>

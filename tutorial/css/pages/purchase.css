@@ -1,0 +1,343 @@
+/* 采购工作台专属布局与组件样式（统一 .po- 前缀隔离） */
+.po-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.po-header__title {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.po-header__sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.po-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* 4 张 KPI 汇总卡片 */
+.po-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.po-kpi {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.po-kpi:hover,
+.po-kpi.is-active {
+  border-color: var(--accent);
+  background: var(--card2);
+}
+
+.po-kpi__label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.po-kpi__val {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.po-kpi__hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* 筛选工具栏 */
+.po-toolbar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.po-toolbar__head {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.po-filter-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.8fr) repeat(5, minmax(120px, 1fr)) auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.po-filter-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--dim);
+  margin-bottom: 4px;
+}
+
+/* 主从工作区：默认单列+抽屉，>=1400px 支持双栏 */
+.po-workspace {
+  display: block;
+}
+
+.po-list-region {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+.po-list-region.is-refreshing .tablewrap,
+.po-list-region.is-refreshing .po-mobile-list {
+  opacity: 0.58;
+  transition: opacity 0.15s;
+}
+
+.po-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+.po-sort-btn:hover {
+  color: var(--accent);
+}
+
+/* 批量操作栏 */
+.po-bulk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  margin-bottom: var(--space-3);
+}
+
+.po-bulk-bar[hidden] {
+  display: none;
+}
+
+.po-bulk-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+/* 移动端堆叠卡片列表（<=560px 显示） */
+.po-mobile-list {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.po-mobile-card {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+}
+
+.po-mobile-card.is-selected {
+  border-color: var(--accent);
+}
+
+.po-mobile-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.po-mobile-card__mid {
+  margin-top: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.po-mobile-card__bot {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* 详情/编辑表单、明细子表与时间线 */
+.po-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.po-detail-kv {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.po-detail-kv__k {
+  font-size: 11.5px;
+  color: var(--dim);
+}
+
+.po-detail-kv__v {
+  margin-top: 2px;
+  font-size: 13.5px;
+  word-break: break-word;
+}
+
+.po-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.po-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.po-form-group--full {
+  grid-column: 1 / -1;
+}
+
+.po-form-group label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.po-field-error {
+  font-size: 12px;
+  color: var(--red);
+  min-height: 16px;
+}
+
+.po-line-items {
+  margin-top: var(--space-4);
+}
+
+.po-line-items__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.po-line-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1.8fr) 76px 96px 76px auto;
+  gap: 8px;
+  align-items: start;
+  padding: 10px;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+
+.po-summary-box {
+  margin-top: var(--space-3);
+  padding: 12px 14px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13.5px;
+}
+
+.po-summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.po-summary-row--total {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 15px;
+}
+
+.po-timeline {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--border);
+  padding-left: 14px;
+}
+
+.po-timeline li {
+  position: relative;
+  padding-bottom: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.po-timeline li::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.po-skeleton-row {
+  display: grid;
+  grid-template-columns: 28px 1.2fr 1.2fr 1.5fr 90px 80px;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 宽屏主从双栏右侧常驻容器（>=1400px 在 responsive.css 中激活） */
+.po-side-panel[hidden] {
+  display: none;
+}

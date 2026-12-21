@@ -1,0 +1,138 @@
+/* 全站多断点响应式适配：<=560px / 561-1099px / >=1100px / >=1400px */
+
+@media (min-width: 1100px) {
+  .nav {
+    display: none;
+  }
+
+  .sidebar {
+    display: block;
+  }
+
+  .wrap {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1400px) {
+  .po-workspace.has-panel {
+    display: grid;
+    grid-template-columns: minmax(680px, 1.55fr) minmax(420px, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .po-workspace.has-panel .drawer-backdrop {
+    position: sticky;
+    top: 16px;
+    inset: auto;
+    z-index: 1;
+    background: transparent;
+    backdrop-filter: none;
+    display: block;
+  }
+
+  .po-workspace.has-panel .drawer {
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - 32px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 1099px) {
+  .mobsearch {
+    display: block;
+  }
+
+  .wrap--wide {
+    padding: 18px 14px 64px;
+  }
+
+  .po-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .po-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .drawer {
+    width: min(92vw, 540px);
+  }
+}
+
+@media (max-width: 560px) {
+  .hero {
+    padding: 28px 16px 20px;
+  }
+
+  .hero h1 {
+    font-size: 23px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .po-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .po-kpi {
+    padding: 12px;
+  }
+
+  .po-kpi__val {
+    font-size: 19px;
+  }
+
+  .po-toolbar__head {
+    display: flex;
+  }
+
+  .po-filter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .po-filter-grid.is-collapsed .po-filter-extra {
+    display: none;
+  }
+
+  .po-list-region .tablewrap {
+    display: none;
+  }
+
+  .po-mobile-list {
+    display: flex;
+  }
+
+  .drawer {
+    width: 100vw;
+    height: 100dvh;
+    border-left: none;
+  }
+
+  .po-form-grid,
+  .po-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .po-line-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .po-line-row > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .btn,
+  .field-input,
+  .field-select {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自建 Firecrawl API 使用教程</title>
+<link rel="icon" type="image/svg+xml" href="./assets/icons/favicon.svg">
+<link rel="stylesheet" href="./css/variables.css">
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/layout.css">
+<link rel="stylesheet" href="./css/components.css">
+<link rel="stylesheet" href="./css/pages/tutorial.css">
+<link rel="stylesheet" href="./css/utilities.css">
+<link rel="stylesheet" href="./css/responsive.css">
+</head>
+<body data-page="tutorial">
+
+<header class="hero">
+  <div class="logo">🔥</div>
+  <h1>自建 Firecrawl API 使用教程</h1>
+  <p>把任意网页变成干净的 Markdown / HTML / 链接数据，一个 POST 搞定。<br>自建实例，额度无限，接口兼容官方 Firecrawl。</p>
+  <div>
+    <button type="button" class="endpoint" id="endpoint" title="点击复制">https://firecrawl.006336.xyz ⧉</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">正在检测服务状态…</span></div>
+  <div class="ver">Firecrawl <code>60e708c9</code> · 2026-12-06 更新 · 仅支持 <code>/v2/</code>（v1 已移除）</div>
+</header>
+
+<nav class="nav" id="topNav" aria-label="移动端导航">
+  <a class="nav__switch" href="./pages/purchase.html">🛒 采购工作台</a>
+  <a href="#stats">📊 使用统计</a>
+  <a href="#quick">⚡ 快速开始</a>
+  <a href="#choose">🧭 选哪个接口</a>
+  <a href="#auth">🔑 认证</a>
+  <a href="#cert">🔒 证书</a>
+  <a href="#scrape">📄 抓取 scrape</a>
+  <a href="#response">📦 响应示例</a>
+  <a href="#search">🔍 搜索 search</a>
+  <a href="#map">🗺 取链接 map</a>
+  <a href="#batch">📚 批量 batch</a>
+  <a href="#crawl">🕷 爬取 crawl</a>
+  <a href="#limits">⏱️ 并发配额</a>
+  <a href="#errors">⚠️ 错误码</a>
+  <a href="#faq">❓ 常见问题</a>
+  <a href="#demo">🆓 免费体验</a>
+</nav>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar" aria-label="侧边导航">
+  <div class="side-nav-group">
+    <div class="side-title">工作区</div>
+    <a class="is-active" href="./index.html">🔥 API 使用教程</a>
+    <a href="./pages/purchase.html">🛒 采购工作台</a>
+  </div>
+  <div class="side-search"><input id="sideSearch" type="search" aria-label="搜索文档章节" placeholder="🔍 搜章节 / 接口…"></div>
+  <div class="side-title">目录</div>
+  <a href="#stats">📊 使用统计</a>
+  <a href="#quick">⚡ 快速开始</a>
+  <a href="#choose">🧭 选哪个接口</a>
+  <a href="#auth">🔑 认证</a>
+  <a href="#cert">🔒 证书</a>
+  <a href="#scrape">📄 抓取 scrape</a>
+  <a href="#response">📦 响应示例</a>
+  <a href="#search">🔍 搜索 search</a>
+  <a href="#map">🗺 取链接 map</a>
+  <a href="#batch">📚 批量 batch</a>
+  <a href="#crawl">🕷 爬取 crawl</a>
+  <a href="#limits">⏱️ 并发配额</a>
+  <a href="#errors">⚠️ 错误码</a>
+  <a href="#faq">❓ 常见问题</a>
+  <a href="#demo">🆓 免费体验</a>
+</aside>
+
+<main class="wrap">
+<div class="mobsearch"><input id="mobSearch" type="search" aria-label="搜索文档章节" placeholder="🔍 搜章节 / 接口…（如 search、错误码）"></div>
+<div id="noResult" class="no-result">没有匹配到相关章节，换个关键词试试（比如 scrape、search、401）。<br><button type="button" id="clearSearchBtn" class="btn btn--sm u-mt-2">显示全部</button></div>
+
+<!-- 使用统计 -->
+<section class="card" id="stats">
+  <h2><span class="num">📊</span> 使用统计 <span class="badge green">实时</span></h2>
+  <div class="stats-grid">
+    <div class="stat-tile">
+      <div id="statToday" class="stat-tile__val">–</div>
+      <div class="stat-tile__label">今日调用</div>
+    </div>
+    <div class="stat-tile">
+      <div id="statTotal" class="stat-tile__val stat-tile__val--alt">–</div>
+      <div class="stat-tile__label">累计调用</div>
+    </div>
+  </div>
+  <p class="muted stats-meta">每 5 分钟自动刷新 · <span id="statUpdated">–</span> · 只统计成功进入 API 的调用</p>
+  <div class="trend-wrap">
+    <div class="trend-title">近 7 天调用量</div>
+    <div id="trendEmpty" class="muted trend-empty" hidden>暂无历史统计数据</div>
+    <div id="trendBars" class="trend-bars"></div>
+    <div id="trendLabels" class="trend-labels"></div>
+  </div>
+</section>
+
+<!-- 0 快速开始 -->
+<section class="card" id="quick">
+  <h2><span class="num">0</span> 快速开始 <span class="badge green">30 秒上手</span></h2>
+  <p class="muted">已填入公开体验 key，直接粘贴运行（按计费单位限额：单 IP 20 单位/小时、全站 600 单位/5 小时；正式 key 不限量，见下方“免费体验”一节）：</p>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>curl -k -X POST https://firecrawl.006336.xyz/v2/scrape \
+  -H "Authorization: Bearer fc-demo-fe23ec3c07c83757" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","formats":["markdown"]}'</code></pre></div>
+  <div class="callout info"><b>三要素：</b>域名 <code>firecrawl.006336.xyz</code> + 路径 <code>/v2/scrape</code> + 请求头 <code>Authorization: Bearer 你的key</code>。下面展开讲每个部分。</div>
+</section>
+
+<!-- 1 选哪个接口 -->
+<section class="card" id="choose">
+  <h2><span class="num">1</span> 选哪个接口 <span class="badge blue">先看这张表</span></h2>
+  <p class="muted">不知道用哪个？按你要做的事对号入座：</p>
+  <div class="tablewrap"><table>
+    <tr><th>你要做的事</th><th>用这个接口</th><th>同步 / 异步</th><th>返回什么</th></tr>
+    <tr><td>抓<strong>一个</strong>页面的正文</td><td><a href="#scrape"><code>POST /v2/scrape</code></a></td><td>同步</td><td>markdown / html / links 等</td></tr>
+    <tr><td>先搜再抓：给关键词，找相关页面</td><td><a href="#search"><code>POST /v2/search</code></a></td><td>同步</td><td>标题、链接、摘要，可附全文</td></tr>
+    <tr><td>只要一个站的<strong>链接清单</strong>，不抓内容</td><td><a href="#map"><code>POST /v2/map</code></a></td><td>同步</td><td>URL 列表</td></tr>
+    <tr><td>一次抓<strong>多个已知 URL</strong></td><td><a href="#batch"><code>POST /v2/batch/scrape</code></a></td><td>异步（轮询）</td><td>每页的抓取结果</td></tr>
+    <tr><td>整站爬取：从入口自动发现并抓站内页</td><td><a href="#crawl"><code>POST /v2/crawl</code></a></td><td>异步（轮询）</td><td>全站页面内容</td></tr>
+  </table></div>
+  <div class="callout"><b>注意：</b><code>POST /v2/search</code>（未配置 <code>SEARXNG_URL</code>）与 <code>POST /v2/extract</code>（未配置 <code>OPENAI_API_KEY</code>）在本实例上<strong>未启用</strong>，调它们会返回 <code>501 CAPABILITY_DISABLED</code> 且<strong>不扣除计费单位</strong>。需要结构化数据时，先用 <code>/v2/scrape</code> 拿 markdown 再自行解析。</div>
+</section>
+
+<!-- 2 认证 -->
+<section class="card" id="auth">
+  <h2><span class="num">2</span> 认证方式</h2>
+  <p>所有 <code>/v2/</code> 接口都需要在请求头里带 Bearer 你的API密钥：</p>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>Authorization: Bearer 你的API密钥</code></pre></div>
+  <p class="muted">没带或带错返回 <code>401 {"error":"Unauthorized"}</code>。key 请找管理员获取，妥善保管，不要写进公开代码仓库。</p>
+</section>
+
+<!-- 3 证书 -->
+<section class="card" id="cert">
+  <h2><span class="num">3</span> 自签证书说明</h2>
+  <p>本站用的是<b>自签名证书</b>（没花钱买 CA 证书），浏览器第一次打开会提示"不安全"，点<b>高级 → 继续前往</b>即可。</p>
+  <h3>写代码时跳过证书校验</h3>
+  <div class="tablewrap"><table>
+    <tr><th>语言</th><th>写法</th></tr>
+    <tr><td>curl</td><td>加 <code>-k</code> 参数</td></tr>
+    <tr><td>Python requests</td><td><code>requests.post(url, verify=False)</code></td></tr>
+    <tr><td>Python urllib</td><td><code>ssl._create_unverified_context()</code></td></tr>
+    <tr><td>Node.js fetch</td><td><code>new Agent({rejectUnauthorized:false})</code></td></tr>
+  </table></div>
+  <div class="callout"><b>注意：</b>生产环境建议换成正规证书（Let's Encrypt 免费），跳过校验只适合自己用。</div>
+</section>
+
+<!-- 4 scrape -->
+<section class="card" id="scrape">
+  <h2><span class="num">4</span> 抓取单个页面 <span class="badge blue">POST /v2/scrape</span></h2>
+  <p class="muted">最常用的接口：给一个 URL，返回结构化内容。适合文章提取、价格监控、内容归档。</p>
+  <h3>常用参数</h3>
+  <div class="tablewrap"><table>
+    <tr><th>参数</th><th>类型</th><th>说明</th></tr>
+    <tr><td><code>url</code></td><td>string <b>*</b></td><td>要抓的页面地址（必填）</td></tr>
+    <tr><td><code>formats</code></td><td>string[]</td><td>返回格式：<code>markdown</code> / <code>html</code> / <code>links</code> / <code>screenshot</code>，可多选</td></tr>
+    <tr><td><code>onlyMainContent</code></td><td>bool</td><td>只保留正文，去掉导航/广告/页脚</td></tr>
+    <tr><td><code>includeTags</code></td><td>string[]</td><td>只保留这些 HTML 标签，如 <code>["article","h1"]</code></td></tr>
+    <tr><td><code>excludeTags</code></td><td>string[]</td><td>剔除这些标签，如 <code>["nav","aside"]</code></td></tr>
+    <tr><td><code>waitFor</code></td><td>number</td><td>等待毫秒数（JS 渲染的页面用，如 <code>8000</code>）</td></tr>
+    <tr><td><code>timeout</code></td><td>number</td><td>超时毫秒数，默认 30000</td></tr>
+  </table></div>
+  <h3>代码示例</h3>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" role="tab" aria-selected="true" data-tab-target="t-curl">curl</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab-target="t-py">Python</button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-tab-target="t-node">Node.js</button>
+  </div>
+  <div class="tabpane active" id="t-curl">
+    <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>curl -k -X POST https://firecrawl.006336.xyz/v2/scrape \
+  -H "Authorization: Bearer fc-demo-fe23ec3c07c83757" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://example.com",
+    "formats": ["markdown", "links"],
+    "onlyMainContent": true,
+    "waitFor": 3000
+  }'</code></pre></div>
+  </div>
+  <div class="tabpane" id="t-py">
+    <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>import json, ssl, urllib.request
+
+KEY = "fc-demo-fe23ec3c07c83757"
+ctx = ssl._create_unverified_context()  # 自签证书跳过校验
+
+payload = {
+    "url": "https://example.com",
+    "formats": ["markdown", "links"],
+    "onlyMainContent": True,
+    "waitFor": 3000,
+}
+req = urllib.request.Request(
+    "https://firecrawl.006336.xyz/v2/scrape",
+    data=json.dumps(payload).encode(),
+    headers={"Authorization": f"Bearer {KEY}",
+             "Content-Type": "application/json",
+             # 默认 Python UA 会被 CDN 拦截，用浏览器 UA
+             "User-Agent": "Mozilla/5.0 (Linux; Android 14) "
+                           "AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36"},
+)
+with urllib.request.urlopen(req, context=ctx, timeout=180) as r:
+    data = json.load(r)
+print(data["data"]["markdown"][:500])</code></pre></div>
+  </div>
+  <div class="tabpane" id="t-node">
+    <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>// Node.js 18+（需先安装依赖：npm i undici）
+import { Agent, fetch } from "undici";
+
+const KEY = "fc-demo-fe23ec3c07c83757";
+const agent = new Agent({ connect: { rejectUnauthorized: false } }); // 自签证书
+
+const res = await fetch("https://firecrawl.006336.xyz/v2/scrape", {
+  method: "POST",
+  dispatcher: agent,
+  headers: { "Authorization": `Bearer ${KEY}`,
+             "Content-Type": "application/json" },
+  body: JSON.stringify({
+    url: "https://example.com",
+    formats: ["markdown", "links"],
+    onlyMainContent: true,
+    waitFor: 3000,
+  }),
+});
+const data = await res.json();
+console.log(data.data.markdown.slice(0, 500));</code></pre></div>
+  </div>
+  <div class="callout info"><b>注意：</b>当前版本仅支持 v2 接口，v1 已于 2026 年 12 月的升级中移除，上面示例均为 v2 写法；旧版 <code>/v1/…</code> 请求会返回 404。</div>
+</section>
+
+<!-- 5 response -->
+<section class="card" id="response">
+  <h2><span class="num">5</span> 响应示例</h2>
+  <p class="muted">成功返回 <code>200</code>，正文在 <code>data</code> 里：</p>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>{
+  "success": true,
+  "data": {
+    "markdown": "# Example Domain\n\nThis domain is for use in...",
+    "html": "&lt;!doctype html&gt;&lt;html&gt;...",
+    "metadata": {
+      "title": "Example Domain",
+      "description": "...",
+      "sourceURL": "https://example.com",
+      "statusCode": 200
+    },
+    "links": ["https://www.iana.org/domains/example"]
+  }
+}</code></pre></div>
+  <p class="muted">失败时 <code>success: false</code>，并附带 <code>error</code> 和 <code>code</code> 字段，按 code 查<a href="#errors">第 11 节错误码</a>。</p>
+</section>
+
+<!-- 6 search -->
+<section class="card" id="search">
+  <h2><span class="num">6</span> 搜索 <span class="badge blue">POST /v2/search</span></h2>
+  <p class="muted">给关键词，返回相关页面的标题、链接和摘要；加上 <code>scrapeOptions</code> 还能顺手把每篇的全文一起抓回来。适合“先找再抓”的场景，比如搜资料、找竞品页面。</p>
+  <h3>常用参数</h3>
+  <div class="tablewrap"><table>
+    <tr><th>参数</th><th>类型</th><th>说明</th></tr>
+    <tr><td><code>query</code></td><td>string <b>*</b></td><td>搜索关键词（必填，最长 500 字符），支持 <code>site:</code>、<code>filetype:</code>、<code>intitle:</code> 等运算符</td></tr>
+    <tr><td><code>limit</code></td><td>number</td><td>最多返回几条，默认 5，范围 1–100</td></tr>
+    <tr><td><code>sources</code></td><td>array</td><td>结果类型：<code>web</code>（网页）、<code>news</code>（新闻）、<code>images</code>（图片），默认只返回 web</td></tr>
+    <tr><td><code>categories</code></td><td>array</td><td>限定领域：<code>research</code>（学术）、<code>pdf</code>、<code>developer</code>、<code>gov</code></td></tr>
+    <tr><td><code>tbs</code></td><td>string</td><td>按时间过滤，如 <code>qdr:d</code>（一天内）、<code>qdr:w</code>（一周内）、<code>qdr:m</code>（一月内）</td></tr>
+    <tr><td><code>location</code> / <code>country</code></td><td>string</td><td>地区过滤，如 <code>country: "DE"</code>（德国结果）</td></tr>
+    <tr><td><code>timeout</code></td><td>number</td><td>超时毫秒数，默认 60000</td></tr>
+    <tr><td><code>ignoreInvalidURLs</code></td><td>bool</td><td>剔除无法被其他接口抓取的无效链接，默认 false</td></tr>
+    <tr><td><code>scrapeOptions</code></td><td>object</td><td>对每条结果再抓一次（同 /v2/scrape 参数），如 <code>{"formats":["markdown"]}</code> 返回全文</td></tr>
+  </table></div>
+  <h3>代码示例</h3>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>curl -k -X POST https://firecrawl.006336.xyz/v2/search \
+  -H "Authorization: Bearer fc-demo-fe23ec3c07c83757" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "query": "Firecrawl",
+    "limit": 5,
+    "scrapeOptions": {"formats": ["markdown"]}
+  }'</code></pre></div>
+  <h3>响应示例（不带 scrapeOptions 时只有摘要）</h3>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>{
+  "success": true,
+  "data": {
+    "web": [
+      {
+        "url": "https://www.firecrawl.dev/",
+        "title": "Firecrawl | Knowledge Infrastructure for AI Agents",
+        "description": "Firecrawl is the knowledge infrastructure to make your agents smarter..."
+      }
+    ]
+  },
+  "id": "01a24a02-ab88-7500-a790-4e4ada6612e8"
+}</code></pre></div>
+  <div class="callout info"><b>提示：</b>不加 <code>scrapeOptions</code> 只返回标题、链接、摘要；加了 <code>scrapeOptions: {"formats":["markdown"]}</code> 后，每条结果会多一个 <code>markdown</code> 字段（全文，实测一篇约 3 万字符）。常用运算符：<code>site:example.com</code> 限定站内、<code>filetype:pdf</code> 只要 PDF、<code>-关键词</code> 排除、<code>"精确短语"</code> 精确匹配。</div>
+</section>
+
+<!-- 7 map -->
+<section class="card" id="map">
+  <h2><span class="num">7</span> 取链接 <span class="badge blue">POST /v2/map</span></h2>
+  <p class="muted">只拿一个站的链接清单，不抓页面内容，比爬取快得多。适合爬之前先看站内结构、生成站点地图、审计链接。</p>
+  <h3>常用参数</h3>
+  <div class="tablewrap"><table>
+    <tr><th>参数</th><th>类型</th><th>说明</th></tr>
+    <tr><td><code>url</code></td><td>string <b>*</b></td><td>起始地址（必填）</td></tr>
+    <tr><td><code>search</code></td><td>string</td><td>按关键词引导发现，比如只找博客类页面</td></tr>
+    <tr><td><code>limit</code></td><td>number</td><td>最多返回多少条链接，默认 5000，最大 100000</td></tr>
+    <tr><td><code>includeSubdomains</code></td><td>bool</td><td>是否包含子域名链接，默认 true</td></tr>
+    <tr><td><code>ignoreQueryParameters</code></td><td>bool</td><td>去掉 ? 后参数相同的重复链接，默认 true</td></tr>
+    <tr><td><code>sitemap</code></td><td>string</td><td><code>include</code> / <code>skip</code> / <code>only</code>：是否用 sitemap 辅助发现</td></tr>
+  </table></div>
+  <h3>代码示例</h3>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>curl -k -X POST https://firecrawl.006336.xyz/v2/map \
+  -H "Authorization: Bearer fc-demo-fe23ec3c07c83757" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://firecrawl.dev","limit":5}'</code></pre></div>
+  <h3>响应示例</h3>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>{
+  "success": true,
+  "id": "01a24a02-b7e1-7420-83da-879647465f06",
+  "links": [
+    {"url": "https://www.firecrawl.dev"},
+    {"url": "https://www.firecrawl.dev/about"},
+    {"url": "https://www.firecrawl.dev/pricing"},
+    {"url": "https://www.firecrawl.dev/enterprise"},
+    {"url": "https://www.firecrawl.dev/security"}
+  ]
+}</code></pre></div>
+  <div class="callout info"><b>提示：</b>返回的 <code>links</code> 是对象数组（每个含 <code>url</code> 字段），不是纯字符串数组。链接太少的站会返回空数组，比如 <code>example.com</code> 只有一个外链，map 结果就是 <code>links: []</code>，这是正常的。</div>
+</section>
+
+<!-- 8 batch -->
+<section class="card" id="batch">
+  <h2><span class="num">8</span> 批量抓取 <span class="badge blue">POST /v2/batch/scrape</span></h2>
+  <p class="muted">一次提交多个已知 URL，异步批量抓。适合批量归档、批量监控、一次处理几十上百个页面。注意路径是 <code>/v2/batch/scrape</code>（带斜杠），不是 <code>/v2/batch-scrape</code>。</p>
+  <h3>常用参数</h3>
+  <div class="tablewrap"><table>
+    <tr><th>参数</th><th>类型</th><th>说明</th></tr>
+    <tr><td><code>urls</code></td><td>string[] <b>*</b></td><td>要抓的地址列表（必填）</td></tr>
+    <tr><td><code>formats</code> 等</td><td>—</td><td>顶层可直接写 scrape 参数（<code>formats</code>、<code>onlyMainContent</code>、<code>waitFor</code> 等），对所有页面生效</td></tr>
+    <tr><td><code>maxConcurrency</code></td><td>number</td><td>同时并行抓几页</td></tr>
+    <tr><td><code>ignoreInvalidURLs</code></td><td>bool</td><td>跳过无效 URL 而不是让整个任务失败，默认 true</td></tr>
+    <tr><td><code>webhook</code></td><td>object</td><td>完成后回调通知，如 <code>{"url":"https://你的回调地址"}</code></td></tr>
+  </table></div>
+  <h3>代码示例</h3>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code># 1. 提交批量任务
+curl -k -X POST https://firecrawl.006336.xyz/v2/batch/scrape \
+  -H "Authorization: Bearer fc-demo-fe23ec3c07c83757" \
+  -H "Content-Type: application/json" \
+  -d '{"urls":["https://example.com","https://example.org"],"formats":["markdown"]}'
+# → {"success":true,"id":"&lt;jobId&gt;","url":"https://firecrawl.006336.xyz/v2/batch/scrape/&lt;jobId&gt;","invalidURLs":[]}
+
+# 2. 轮询任务状态（每隔几秒查一次）
+curl -k https://firecrawl.006336.xyz/v2/batch/scrape/&lt;jobId&gt; \
+  -H "Authorization: Bearer fc-demo-fe23ec3c07c83757"
+# → {"status":"completed","total":2,"completed":2,"data":[...]}</code></pre></div>
+  <div class="callout info"><b>提示：</b>提交后只返回任务 id，不等结果；用 <code>GET /v2/batch/scrape/&lt;jobId&gt;</code> 轮询，<code>status</code> 为 <code>completed</code> 时 <code>data</code> 里是每页的抓取结果。注意单次提交最多保留 <b>10</b> 条 URL（消耗 <b>3</b> 计费单位），超出时网关会在响应体 <code>warning</code> 与响应头 <code>X-GW-Warning</code> 中显式告警；轮询限 30 次/分钟/IP。</div>
+</section>
+
+<!-- 9 crawl -->
+<section class="card" id="crawl">
+  <h2><span class="num">9</span> 整站爬取 <span class="badge blue">POST /v2/crawl</span></h2>
+  <p class="muted">异步任务：提交一个入口 URL，自动发现并抓取站内链接。适合整站备份、站点地图生成。</p>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code># 1. 提交爬取任务
+curl -k -X POST https://firecrawl.006336.xyz/v2/crawl \
+  -H "Authorization: Bearer &lt;YOUR_FORMAL_API_KEY&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"url":"https://example.com","limit":10,"scrapeOptions":{"formats":["markdown"]}}'
+# → {"success":true,"id":"&lt;jobId&gt;","url":"https://firecrawl.006336.xyz/v2/crawl/&lt;jobId&gt;"}
+
+# 2. 轮询任务状态（每隔几秒查一次）
+curl -k https://firecrawl.006336.xyz/v2/crawl/&lt;jobId&gt; \
+  -H "Authorization: Bearer &lt;YOUR_FORMAL_API_KEY&gt;"
+# → {"status":"completed","completed":10,"total":10,"data":[...]}</code></pre></div>
+  <div class="callout"><b>注意：</b><code>/v2/crawl</code> 仅正式 key 可用（体验 key 返回 <code>403 DEMO_CRAWL_DISABLED</code>，防止公开占满全局单槽；即使在网关 <code>observe</code> 期间也会强制拦截）。<code>crawl &le; 50 页，消耗 5 单位</code>：网关强制改写 <code>limit &le; 50</code>、<code>maxDiscoveryDepth &le; 3</code>、<code>maxConcurrency &le; 3</code> 且 <code>ignoreQueryParameters = true</code>；全局同时仅允许 <b>1</b> 个在跑任务，若任务 <code>failed</code> 或 <code>cancelled</code> 将自动退还 5 单位。</div>
+  <div class="tablewrap"><table>
+    <tr><th>参数</th><th>说明</th></tr>
+    <tr><td><code>limit</code></td><td>最多抓多少页</td></tr>
+    <tr><td><code>maxDepth</code></td><td>从入口算起最多深入几层</td></tr>
+    <tr><td><code>includePaths</code> / <code>excludePaths</code></td><td>URL 路径白名单 / 黑名单</td></tr>
+    <tr><td><code>scrapeOptions</code></td><td>每页的抓取参数，同 /v2/scrape</td></tr>
+  </table></div>
+</section>
+
+<!-- 10 limits -->
+<section class="card" id="limits">
+  <h2><span class="num">10</span> 并发与配额</h2>
+  <div class="tablewrap"><table>
+    <tr><th>项目</th><th>数值</th></tr>
+    <tr><td>同步接口并发（<code>scrape</code> / <code>map</code>）</td><td>单 IP <b>6</b>、全局 <b>6</b></td></tr>
+    <tr><td>异步在跑任务上限</td><td><code>crawl</code> 全局 <b>1</b>（仅正式 key）、<code>batch/scrape</code> 全局 <b>1</b></td></tr>
+    <tr><td>体验 Key 滚动窗口配额</td><td><b>20 单位/小时</b>为单 IP 额度（IPv6 按 <code>/64</code>）；<b>600 单位/5 小时</b>为该 key 全站总额度</td></tr>
+    <tr><td>单接口计费单位</td><td><code>scrape</code>=1、<code>map</code>=1、<code>batch/scrape</code>=3（<code>urls &le; 10</code>，超长截断并显式告警）、<code>crawl &le; 50 页，消耗 5 单位</code>（深度 &le; 3）</td></tr>
+    <tr><td>状态轮询限频</td><td>单 IP 每分钟最多 <b>30</b> 次（<code>GET /v2/crawl/{id}</code>、<code>GET /v2/batch/scrape/{id}</code>）</td></tr>
+    <tr><td>入口防洪整形（非额度）</td><td>Nginx 入口限速 <code>2r/s burst=10</code> 与单 IP 并发兜底 <code>8</code> 仅防瞬间洪峰，不代表长期额度</td></tr>
+    <tr><td>单次请求超时</td><td>300 秒</td></tr>
+    <tr><td>正式 Key 额度</td><td><span class="badge green">不限配额</span> 自建实例不计 credits</td></tr>
+  </table></div>
+  <p class="muted"><code>crawl</code> 超页/超深会由网关自动封顶，<code>batch/scrape</code> 超过 10 条 URL 会截断并在响应 <code>warning</code> 与 <code>X-GW-Warning</code> 明确提示；配额或并发占满会返回带 <code>Retry-After</code> 的 <code>429</code>/<code>503</code> JSON。</p>
+</section>
+
+<!-- 11 errors -->
+<section class="card" id="errors">
+  <h2><span class="num">11</span> 错误码 <span class="badge red">查错先看这</span></h2>
+  <p class="muted">按 HTTP 状态码 + 业务 code 对照，绝大多数问题都在这张表里：</p>
+  <div class="tablewrap"><table>
+    <tr><th>状态码</th><th>含义</th><th>常见原因</th><th>怎么修</th></tr>
+    <tr><td><code>400</code></td><td>Bad Request</td><td>请求体非合法 JSON、缺少必填 <code>url</code>/<code>urls</code> 或缺少可信 IP 头</td><td>核对 JSON 格式与必填字段</td></tr>
+    <tr><td><code>401</code></td><td>Unauthorized</td><td>没带 <code>Authorization</code> 请求头，或 key 无效/已过期</td><td>检查请求头是 <code>Bearer</code> + 空格 + key；key 找管理员领</td></tr>
+    <tr><td><code>403</code></td><td>Forbidden</td><td>① 体验 key 调了 <code>/v2/crawl</code> 或 <code>/api/po</code>；② 默认 Python UA 被 CDN 拦截；③ 非 HTTPS 明文直连 80</td><td>① 换正式 key；② 换成浏览器 UA（见第 4 节 Python 示例）；③ 改用 <code>https://</code></td></tr>
+    <tr><td><code>404</code></td><td>Not Found</td><td>① 调了已移除的 <code>/v1/…</code>；② 任务 id 写错</td><td>① 一律用 <code>/v2/</code>；② 核对 jobId</td></tr>
+    <tr><td><code>429</code></td><td>Too Many Requests</td><td>触发 1 小时/5 小时配额、任务并发占满或轮询过快</td><td>按响应头 <code>Retry-After</code> 秒数等待后重试，或换正式 key</td></tr>
+    <tr><td><code>501</code></td><td>Not Implemented</td><td>调用了未启用的 <code>/v2/search</code> 或 <code>/v2/extract</code></td><td>本实例未配置搜索引擎与 LLM，不扣计费单位，改用 <code>/v2/scrape</code></td></tr>
+    <tr><td><code>502</code></td><td>Bad Gateway</td><td>配额网关存活，但后端 Firecrawl 抓取服务异常（<code>UPSTREAM_ERROR</code>）</td><td>结合响应 <code>requestId</code> 排查后端日志并稍后重试</td></tr>
+    <tr><td><code>503</code></td><td>Service Unavailable</td><td>配额网关不可用（<code>GATEWAY_DEGRADED</code>，fail-closed）或同步并发占满</td><td>按 <code>Retry-After</code> 稍后再试或联系管理员检查 <code>keygw</code></td></tr>
+  </table></div>
+  <h3>业务 code（响应体里的 <code>code</code> 字段）</h3>
+  <div class="tablewrap"><table>
+    <tr><th>code</th><th>含义</th><th>怎么修</th></tr>
+    <tr><td><code>RATE_1H</code></td><td>单 IP 过去 60 分钟超过 20 计费单位</td><td>等待 <code>Retry-After</code> 秒或换正式 key</td></tr>
+    <tr><td><code>RATE_5H_GLOBAL</code></td><td>体验 key 全站过去 5 小时超过 600 计费单位</td><td>等待全站窗口释放或申请正式 key</td></tr>
+    <tr><td><code>CRAWL_BUSY</code></td><td>已有 <code>crawl</code> 或 <code>batch/scrape</code> 任务正在运行（全局上限 1）</td><td>等待当前任务完成后再提交</td></tr>
+    <tr><td><code>POLL_TOO_FAST</code></td><td>轮询超过 30 次/分钟/IP</td><td>降低轮询频率（建议每 3–5 秒一次）</td></tr>
+    <tr><td><code>DEMO_CRAWL_DISABLED</code></td><td>体验 key（<code>crawl_jobs=0</code>）调用 <code>/v2/crawl</code>（HTTP 403）</td><td>请改用正式 key 提交整站爬取</td></tr>
+    <tr><td><code>CAPABILITY_DISABLED</code></td><td>调用未启用的 <code>/v2/search</code>（未配置 <code>SEARXNG_URL</code>）或 <code>/v2/extract</code>（未配置 <code>OPENAI_API_KEY</code>）（HTTP 501）</td><td>不消耗配额，改用 <code>/v2/scrape</code> 获取正文后自行处理</td></tr>
+    <tr><td><code>UPSTREAM_ERROR</code></td><td>Firecrawl 后端抓取服务异常（HTTP 502，含 <code>requestId</code>）</td><td>稍后重试或凭 <code>requestId</code> 排查后端</td></tr>
+    <tr><td><code>GATEWAY_DEGRADED</code></td><td>配额网关暂不可用或同步并发占满（HTTP 503，fail-closed）</td><td>按 <code>Retry-After</code> 等待或恢复 <code>keygw</code> 服务</td></tr>
+    <tr><td><code>SCRAPE_ACTIONS_NOT_SUPPORTED</code></td><td>用了 <code>actions</code>（点击 / 滚动等页面交互），但本实例没启用 Fire Engine</td><td>改用 <code>waitFor</code> 等 JS 渲染，多数场景够用</td></tr>
+    <tr><td><code>NOT_FOUND</code></td><td>调的路径不是 Firecrawl 接口（如 <code>/v1/…</code>）</td><td>核对路径，只用支持的 <code>/v2/</code> 接口</td></tr>
+  </table></div>
+</section>
+
+<!-- 12 faq -->
+<section class="card" id="faq">
+  <h2><span class="num">12</span> 常见问题</h2>
+  <details class="faq"><summary>401 Unauthorized</summary><div class="body">请求头没带 <code>Authorization: Bearer 你的key</code>，或 key 写错了。注意是 <code>Bearer</code> + 空格 + key。</div></details>
+  <details class="faq"><summary>证书报错 / SSL 错误</summary><div class="body">本站是自签证书，按第 3 节跳过校验，或用 <code>http://</code> 走 80 端口（同样需要 Bearer 认证）。</div></details>
+  <details class="faq"><summary>Python 返回 403 或连接被断开</summary><div class="body">CDN 会拦截默认的 <code>Python-urllib/3.x</code> UA。把 <code>User-Agent</code> 换成浏览器 UA 即可，示例见第 4 节 Python 代码。</div></details>
+  <details class="faq"><summary>SCRAPE_ACTIONS_NOT_SUPPORTED</summary><div class="body"><code>actions</code>（点击/滚动等页面交互）需要 Fire Engine 组件，本实例未启用，暂不支持。用 <code>waitFor</code> 等待 JS 渲染即可覆盖多数场景。</div></details>
+  <details class="faq"><summary>抓出来是空的 / 内容不对</summary><div class="body">① 加 <code>"waitFor": 8000</code> 等 JS 渲染；② 试 <code>formats: ["html"]</code> 看原始结构；③ 有些站会按 UA/地区反爬，换 <code>headers</code> 里的 UA 试试。</div></details>
+  <details class="faq"><summary>和官方 Firecrawl 云版有什么区别</summary><div class="body">接口兼容，用法一样。区别：自建版额度无限但跑在单台小机器上（并发 6），云版按 credits 计费但性能更强。JS 重渲染、登录态页面建议用云版或浏览器方案。</div></details>
+</section>
+
+<!-- 免费体验 key -->
+<section class="card" id="demo">
+  <h2><span class="num">🆓</span> 免费体验 Key <span class="badge green">公开</span></h2>
+  <p class="muted">不想申请 key？直接用这个公开体验 key，复制即用：</p>
+  <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code>fc-demo-fe23ec3c07c83757</code></pre></div>
+  <h3>在线试用（不用开终端）</h3>
+  <p class="muted">粘贴一个网址，点一下直接看抓取结果（走上面这个体验 key：单 IP 每小时 20 计费单位、全站每 5 小时 600 单位）：</p>
+  <div class="pg-row">
+    <input id="pgUrl" class="field-input pg-row__input" type="url" value="https://example.com" placeholder="https://example.com" aria-label="输入测试抓取网址">
+    <button type="button" id="pgBtn" class="btn btn--primary">开始抓取</button>
+  </div>
+  <p class="muted pg-status" id="pgStatus"></p>
+  <div id="pgResult" class="pg-result" hidden>
+    <div class="codebox"><button type="button" class="copybtn">复制</button><pre><code id="pgMd"></code></pre></div>
+    <p class="muted pg-meta" id="pgMeta"></p>
+  </div>
+  <div class="callout"><b>限制：</b>体验 key 实行双滚动窗口配额——单 IP 每小时 <b>20</b> 计费单位（IPv6 按 <code>/64</code>），全站每 5 小时 <b>600</b> 计费单位；同步并发上限 <b>6</b>；<code>batch/scrape</code> 消耗 <b>3</b> 单位（最多 10 个 URL 并显式告警截断）；<b>不支持</b>整站爬取（<code>/v2/crawl</code> 仅正式 key 可用，<code>crawl &le; 50 页，消耗 5 单位</code>）。Nginx <code>2r/s burst=10</code> 仅作入口防洪，不构成额度。</div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  自建 Firecrawl · 部署于 Oracle Cloud · 经 Cloudflare CDN 对外<br>
+  Firecrawl <code>60e708c9</code>（2026-12-04 上游提交）· 本页 2026-12-06 更新 · 仅支持 <code>/v2/</code><br>
+  <div class="links"><a href="#quick">快速开始</a> · <a href="#choose">选哪个接口</a> · <a href="#errors">错误码</a> · <a href="#faq">常见问题</a> · <a href="./pages/purchase.html">采购工作台</a> · <span id="footStatus" class="foot-status">…</span></div>
+</footer>
+
+<button type="button" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
